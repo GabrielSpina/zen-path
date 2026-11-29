@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zen Path · Prática diária</title>
 <style>
@@ -90,7 +91,7 @@ summary { cursor: pointer; font-weight: 650; }
 </section>
 <section id="historico" aria-labelledby="history-heading">
 <h2 id="history-heading">Histórico</h2>
-<p>Os registros ficam neste navegador. Baixe uma cópia de segurança em JSON para guardar no repositório privado ou restaurar em outro navegador.</p>
+<p>Os registros ficam neste navegador. Use a sincronização privada ou o backup JSON para levar os registros a outro navegador.</p>
 <div class="actions">
 <button id="export" type="button">Baixar CSV</button>
 <button id="backup" type="button">Baixar cópia de segurança</button>
@@ -98,6 +99,16 @@ summary { cursor: pointer; font-weight: 650; }
 <input type="file" id="backup-file" accept=".json,application/json" hidden>
 </div>
 <p id="backup-status" role="status"></p>
+<details>
+<summary>Sincronização privada no GitHub</summary>
+<p>Crie uma chave fine-grained na conta GabrielSpina, restrita a zen-path-dados, com a permissão Contents de leitura e escrita. A chave fica em memória até fechar ou recarregar a página.</p>
+<label>Chave do GitHub <input id="github-key" type="password" autocomplete="off" spellcheck="false"></label>
+<div class="actions">
+<button id="sync" type="button">Sincronizar agora</button>
+<button id="disconnect" type="button">Limpar chave</button>
+</div>
+<p id="sync-status" role="status"></p>
+</details>
 <div class="scroll"><table><thead><tr><th>Data</th><th>Fase</th><th>Primeira</th><th>Após desvio</th><th>Custo</th></tr></thead><tbody id="history"></tbody></table></div>
 </section>
 </main>
@@ -235,8 +246,104 @@ function render() {
   backupButton.disabled = rows.length === 0;
 }
 
+const syncButton = document.querySelector('#sync');
+const disconnect = document.querySelector('#disconnect');
+const githubKey = document.querySelector('#github-key');
+const syncStatus = document.querySelector('#sync-status');
+const syncBaseKey = key + '-sync-base';
+const githubFile = 'https://api.github.com/repos/GabrielSpina/zen-path-dados/contents/registros.json';
+let syncing = false;
+
+function encodeRows(entries) {
+  return JSON.stringify({format: 'zen-path-pratica', version: 1, rows: entries}, null, 2);
+}
+
+function decodeRows(json) {
+  const backup = JSON.parse(json);
+  if (backup?.format !== 'zen-path-pratica' || backup.version !== 1 ||
+      !Array.isArray(backup.rows) || !backup.rows.every(isBackupEntry)) {
+    throw new Error('O arquivo de registros está em um formato inválido.');
+  }
+  return backup.rows.map(row => Object.fromEntries(fields.map(field => [field, row[field]])));
+}
+
+function mergeRows(local, remote, base) {
+  const index = entries => new Map(entries.map(row => [row.date, row]));
+  const merged = index(remote);
+  const previous = index(base);
+  const conflicts = [];
+  const same = (a, b) => fields.every(field => a?.[field] === b?.[field]);
+  for (const row of local) {
+    const current = merged.get(row.date);
+    const original = previous.get(row.date);
+    if (current && same(row, original)) continue;
+    if (current && !same(current, row) && !same(current, original)) conflicts.push(row.date);
+    merged.set(row.date, row);
+  }
+  if (conflicts.length && !window.confirm(
+    'Há versões diferentes nestas datas: ' + conflicts.join(', ') +
+    '. Deseja enviar as versões deste navegador para essas datas?'
+  )) return null;
+  return [...merged.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+disconnect.addEventListener('click', () => {
+  githubKey.value = '';
+  syncStatus.textContent = 'Chave removida.';
+});
+
+syncButton.addEventListener('click', async () => {
+  if (syncing) return;
+  const token = githubKey.value.trim();
+  if (!token) {
+    syncStatus.textContent = 'Informe a chave do repositório privado.';
+    githubKey.focus();
+    return;
+  }
+  syncing = true;
+  syncButton.disabled = disconnect.disabled = githubKey.disabled = restoreButton.disabled = true;
+  syncStatus.textContent = 'Sincronizando…';
+  const headers = {Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token};
+  try {
+    const response = await fetch(githubFile, {headers, cache: 'no-store', redirect: 'error'});
+    if (!response.ok) throw new Error('O GitHub recusou a leitura (' + response.status + '). Confira a chave e seu acesso.');
+    const file = await response.json();
+    const remote = decodeRows(new TextDecoder().decode(Uint8Array.from(atob(file.content), char => char.charCodeAt(0))));
+    const base = JSON.parse(localStorage.getItem(syncBaseKey) || '[]');
+    const merged = mergeRows(rows, remote, base);
+    if (!merged) {
+      syncStatus.textContent = 'Sincronização cancelada. As duas versões foram preservadas.';
+      return;
+    }
+    if (encodeRows(merged) !== encodeRows(remote)) {
+      const bytes = new TextEncoder().encode(encodeRows(merged) + '\n');
+      const content = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
+      const write = await fetch(githubFile, {
+        method: 'PUT', redirect: 'error', headers: {...headers, 'Content-Type': 'application/json'},
+        body: JSON.stringify({message: 'Sincroniza registros do Zen Path', content, sha: file.sha})
+      });
+      if (write.status === 409) throw new Error('Outra sessão salvou primeiro. Sincronize novamente.');
+      if (!write.ok) throw new Error('O GitHub recusou a gravação (' + write.status + '). Confira a permissão de escrita.');
+    }
+    localStorage.setItem(key, JSON.stringify(merged));
+    localStorage.setItem(syncBaseKey, JSON.stringify(merged));
+    rows = merged;
+    render();
+    syncStatus.textContent = 'Sincronizado com o repositório privado. Use este botão após novos registros.';
+  } catch (error) {
+    syncStatus.textContent = 'Sincronização incompleta. ' + error.message;
+  } finally {
+    syncing = false;
+    syncButton.disabled = disconnect.disabled = githubKey.disabled = restoreButton.disabled = false;
+  }
+});
+
 form.addEventListener('submit', event => {
   event.preventDefault();
+  if (syncing) {
+    status.textContent = 'Aguarde a sincronização antes de salvar o dia.';
+    return;
+  }
   const entry = Object.fromEntries(new FormData(form));
   const after = form.elements.namedItem('next');
   if (!validSequence(entry)) {
@@ -252,7 +359,7 @@ form.addEventListener('submit', event => {
   } catch {
     status.textContent = 'Dia disponível nesta sessão. Baixe o CSV antes de fechar.';
   }
-  if (pause) status.textContent += ' Pause a prática alimentar e consulte os critérios de segurança do guia.';
+  if (pause) status.textContent += ' Pause a prática alimentar e veja o cartão de prática.';
   render();
 });
 
@@ -271,14 +378,14 @@ reviewBlock.addEventListener('change', () => {
 });
 
 backupButton.addEventListener('click', () => {
-  const backup = JSON.stringify({format: 'zen-path-pratica', version: 1, rows}, null, 2);
+  const backup = encodeRows(rows);
   downloadFile([backup], 'application/json;charset=utf-8', 'zen_path_backup.json');
 });
 
 restoreButton.addEventListener('click', () => backupFile.click());
 backupFile.addEventListener('change', async () => {
   const file = backupFile.files[0];
-  if (!file) return;
+  if (!file || syncing) return;
   backupFile.value = '';
   let backup;
   try {
@@ -289,6 +396,10 @@ backupFile.addEventListener('change', async () => {
     }
   } catch {
     backupStatus.textContent = 'Arquivo inválido. Escolha uma cópia de segurança JSON criada pelo Zen Path.';
+    return;
+  }
+  if (syncing) {
+    backupStatus.textContent = 'Aguarde a sincronização e selecione o backup novamente.';
     return;
   }
   const byDate = new Map(rows.map(row => [row.date, row]));
