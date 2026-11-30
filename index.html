@@ -7,15 +7,19 @@
 <meta name="theme-color" content="#121311">
 <title>Zen Path · Missão do dia</title>
 <link rel="icon" type="image/png" sizes="64x64" href="icone.png">
-<link rel="stylesheet" href="jogo.css">
-<script src="jogo.js" defer></script>
+<link rel="stylesheet" href="jogo.css?v=nivel1">
+<script src="jogo.js?v=nivel1" defer></script>
 </head>
 <body>
 <main class="shell">
   <header class="hero">
     <img src="lutador.png" alt="Lutador careca e barbudo com quimono surrado num dojo" width="1536" height="1024">
     <h1>Zen Path</h1>
-    <p class="level">Nível 1</p>
+    <div class="level">
+      <label for="level-progress" id="level-label">Rumo ao nível 1</label>
+      <span id="level-points">0 / 100 pontos</span>
+      <progress id="level-progress" max="100" value="0" aria-labelledby="level-label" aria-describedby="level-points"></progress>
+    </div>
   </header>
   <section class="card" aria-labelledby="mission">
     <p class="eyebrow">Missão do dia</p>
@@ -26,6 +30,7 @@
       <p>Um plano <strong>se–então</strong> liga um momento reconhecível a uma ação.</p>
       <p>Dica: “Quando eu terminar o café, vou abrir o documento que estou adiando e escrever a primeira linha.”</p>
     </details>
+    <p class="reward">+20 pontos por dia de prática</p>
     <button type="button" id="open-report">Registrar como foi</button>
     <p id="saved" class="feedback" role="status"></p>
   </section>

@@ -6,6 +6,10 @@ const form = document.querySelector('#report-form');
 const openReport = document.querySelector('#open-report');
 const feedback = document.querySelector('#saved');
 const errorMessage = document.querySelector('#error');
+const levelBar = document.querySelector('#level-progress');
+const levelLabel = document.querySelector('#level-label');
+const levelPoints = document.querySelector('#level-points');
+const pointsPerDay = 20;
 const outcomes = {
   pratiquei: 'Praticou',
   'nao-pratiquei': 'Teve oportunidade, mas não praticou',
@@ -20,7 +24,13 @@ function readReports() {
 
 function renderToday() {
   try {
-    const entry = readReports()[localDate.format(new Date())];
+    const reports = readReports();
+    const practicedDays = Object.values(reports).filter(entry => entry?.outcome === 'pratiquei').length;
+    const points = Math.min(practicedDays * pointsPerDay, levelBar.max);
+    levelBar.value = points;
+    levelLabel.textContent = points === levelBar.max ? 'Nível 1 alcançado' : 'Rumo ao nível 1';
+    levelPoints.textContent = points + ' / ' + levelBar.max + ' pontos';
+    const entry = reports[localDate.format(new Date())];
     openReport.textContent = entry ? 'Editar registro de hoje' : 'Registrar como foi';
     feedback.textContent = entry ? outcomes[entry.outcome] + ' · Registro salvo neste navegador.' : '';
   } catch {
