@@ -1,0 +1,40 @@
+:root {
+  color-scheme: dark;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #f6ecdb;
+  background: #121311;
+  --gold: #f0bd65;
+  --muted: #d4c7b3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.shell { max-width: 49rem; margin: auto; padding: 0 clamp(.85rem, 3vw, 1.5rem); }
+.hero { position: relative; isolation: isolate; height: clamp(19rem, 58vw, 29rem); display: grid; align-content: space-between; justify-items: center; }
+.hero img, .hero::after { position: absolute; inset: 3.4rem 0 0; width: 100%; height: calc(100% - 3.4rem); }
+.hero img { object-fit: cover; object-position: center top; z-index: -2; }
+.hero::after { content: ''; z-index: -1; background: linear-gradient(#12131150, transparent 15%, transparent 66%, #121311); }
+h1, h2 { font-family: Georgia, serif; line-height: 1.1; }
+h1 { text-transform: uppercase; letter-spacing: .19em; margin: .65rem 0 0; font-size: clamp(1.7rem, 6vw, 2.7rem); }
+.level { justify-self: start; margin: 0 0 1.25rem 1.2rem; font-weight: 700; text-shadow: 0 1px 8px #111; }
+.card, dialog { background: #1d1d19; border: 1px solid #8b6c3d; border-radius: 1rem; padding: clamp(1.1rem, 4vw, 1.75rem); }
+.eyebrow { color: var(--gold); font-weight: 750; letter-spacing: .11em; text-transform: uppercase; font-size: .82rem; }
+h2 { font-size: clamp(1.6rem, 5vw, 2.2rem); margin: .35rem 0; }
+p { margin: .6rem 0; }
+details { color: var(--muted); margin: .95rem 0; }
+summary { min-height: 2rem; cursor: pointer; font-weight: 650; }
+button { min-height: 2.85rem; border: 1px solid var(--gold); border-radius: .6rem; padding: .6rem 1rem; background: var(--gold); color: #221708; font: inherit; font-weight: 750; cursor: pointer; }
+#open-report { width: 100%; }
+#cancel { background: transparent; color: var(--gold); }
+:focus-visible { outline: 2px solid #fff3c8; outline-offset: 4px; }
+.feedback { font-size: .94rem; color: var(--gold); }
+.feedback:empty { margin: 0; }
+footer { padding: 1rem 0 1.4rem; text-align: center; }
+footer a { color: var(--muted); text-underline-offset: .2em; }
+dialog { width: min(calc(100% - 1.5rem), 29rem); color: inherit; max-height: calc(100% - 1.5rem); }
+dialog::backdrop { background: #000b; }
+fieldset { border: 0; padding: 0; margin: 1rem 0; }
+legend { margin-bottom: .35rem; }
+fieldset label { display: block; min-height: 2.35rem; padding: .35rem 0; }
+input[type=radio] { accent-color: var(--gold); }
+textarea { width: 100%; display: block; margin: .4rem 0 1rem; padding: .6rem; border: 1px solid #8b6c3d; border-radius: .5rem; background: #141411; color: inherit; font: inherit; resize: vertical; }
+.actions { display: flex; justify-content: end; flex-wrap: wrap; gap: .65rem; }

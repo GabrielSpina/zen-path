@@ -2,430 +2,51 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zen Path · Prática diária</title>
-<style>
-:root {
-  color-scheme: light;
-  font: 16px/1.55 system-ui, sans-serif;
-  color: #19342c;
-  background: #eef3ee;
-}
-* { box-sizing: border-box; }
-body { margin: 0; }
-main { max-width: 56rem; margin: auto; padding: 1.5rem; }
-header { background: #153b31; color: #fff; border-radius: 1.25rem; padding: clamp(1.25rem, 4vw, 2.5rem); }
-nav, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
-nav { margin-bottom: 1.5rem; }
-nav a { color: #d7efe2; }
-a { color: #205d49; text-underline-offset: .2em; }
-h1 { font: clamp(2.8rem, 7vw, 5.25rem)/1 Georgia, serif; margin: 0 0 .6rem; }
-h2 { font: 1.7rem/1.15 Georgia, serif; margin: 0 0 .85rem; }
-p { margin: .5rem 0 1rem; }
-section { background: #fff; border: 1px solid #d2dfd5; border-radius: 1rem; padding: clamp(1rem, 4vw, 1.5rem); margin-top: 1rem; }
-section:target { border-color: #5f8c76; }
-.progress-label { display: block; font-weight: 650; }
-progress { width: min(100%, 24rem); height: .85rem; accent-color: #a7d6b5; }
-form { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
-label { display: grid; align-content: start; gap: .25rem; }
-input, select, button, textarea { font: inherit; color: inherit; }
-input, select, textarea { width: 100%; min-width: 0; border: 1px solid #8ca398; border-radius: .4rem; padding: .6rem; background: #fff; }
-textarea { resize: vertical; }
-button, .primary-link { cursor: pointer; border: 1px solid #205d49; border-radius: .5rem; background: #fff; color: #205d49; padding: .55rem .85rem; }
-button[type="submit"] { background: #205d49; color: #fff; }
-button:disabled { opacity: .55; cursor: default; }
-.primary-link { display: inline-block; text-decoration: none; }
-:focus-visible { outline: 3px solid #be7a28; outline-offset: 3px; }
-.wide { grid-column: 1 / -1; }
-.scroll { overflow: auto; }
-table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; padding: .45rem; border-bottom: 1px solid #d2dfd5; vertical-align: top; }
-details { margin: .8rem 0; }
-summary { cursor: pointer; font-weight: 650; }
-#editor-status { margin-bottom: 0; }
-#phase-overview { color: #eff9f1; max-width: 46ch; }
-@media (max-width: 36rem) { main { padding: .75rem; } }
-</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#121311">
+<title>Zen Path · Missão do dia</title>
+<link rel="stylesheet" href="jogo.css">
+<script src="jogo.js" defer></script>
 </head>
 <body>
-<main>
-<header>
-<nav aria-label="Navegação do Zen Path"><a href="#pratica">Prática e registro</a><a href="#revisao">Revisão</a><a href="#historico">Histórico e backups</a></nav>
-<h1>Zen Path</h1>
-<label for="block-progress" id="block-label" class="progress-label">Primeiro bloco de observação</label>
-<progress id="block-progress" max="5" value="0" aria-labelledby="block-label"></progress>
-<p id="phase-overview">Observe sua rotina habitual e registre uma escolha real do dia.</p>
-<a class="primary-link" href="#pratica">Registrar meu expediente</a>
-</header>
-<section id="pratica" aria-labelledby="practice-heading">
-<h2 id="practice-heading">Registrar expediente</h2>
-<p>Anote a primeira escolha do dia e, se houver um desvio, a próxima oportunidade real. Para corrigir um registro, abra a data na lista.</p>
-<details>
-<summary>Cartão de prática</summary>
-<p><strong>Observação.</strong> Siga sua rotina habitual por cinco dias no escritório.</p>
-<p><strong>Prática.</strong> Depois da revisão do primeiro bloco, use uma pista real para lembrar sua intenção. Você pode segui-la ou ajustá-la deliberadamente. Se sair do plano, use a próxima oportunidade real para escolher de novo.</p>
-<p>Faça uma revisão ao fim de cada bloco de cinco expedientes. Se a prática aumentar o incômodo ou a vontade de compensar, pause o registro e priorize sua rotina de cuidado.</p>
-</details>
-<form id="entry">
-<label>Data <input name="date" type="date" required></label>
-<label>Fase <select name="phase"><option>Observação</option><option>Prática</option><option>Manutenção</option></select></label>
-<label>Primeira oportunidade <select name="first" id="first-choice" required></select></label>
-<label>Após o primeiro desvio <select name="next" id="next-choice" required></select></label>
-<label>Uso do plano <select name="plan"><option>Não se aplica</option><option>Sim</option><option>Em parte</option><option>Não</option><option>Sem dado</option></select></label>
-<label>Custo percebido <select name="cost" id="cost"><option>Sem dado</option><option>Baixo</option><option>Incômodo</option><option>Sinal de pausa</option></select></label>
-<label class="wide">Contexto (opcional) <input name="context" maxlength="250" placeholder="Ex.: fim do expediente, cansaço, doces à vista"></label>
-<div class="wide actions"><button type="submit">Salvar dia</button> <button type="reset">Limpar campos</button></div>
-</form>
-<p id="editor-status" role="status"></p>
-</section>
-<section id="revisao" aria-labelledby="review-heading">
-<h2 id="review-heading">Revisão</h2>
-<div id="summary"></div>
-<details>
-<summary>Resumo para compartilhar</summary>
-<p>Escolha um bloco de cinco expedientes e copie o resumo para a sessão Work. Se quiser, acrescente um exemplo de escolha e um de dificuldade.</p>
-<label>Bloco <select id="review-block"><option value="observation">Observação</option><option value="practice-1">Prática · bloco 1</option><option value="practice-2">Prática · bloco 2</option></select></label>
-<label>Resumo do bloco <textarea id="block-review" rows="8" readonly></textarea></label>
-</details>
-</section>
-<section id="historico" aria-labelledby="history-heading">
-<h2 id="history-heading">Histórico</h2>
-<p>Os registros ficam neste navegador. Use a sincronização privada ou o backup JSON para levar os registros a outro navegador.</p>
-<div class="actions">
-<button id="export" type="button">Baixar CSV</button>
-<button id="backup" type="button">Baixar cópia de segurança</button>
-<button id="restore" type="button">Restaurar cópia</button>
-<input type="file" id="backup-file" accept=".json,application/json" hidden>
-</div>
-<p id="backup-status" role="status"></p>
-<details>
-<summary>Sincronização privada no GitHub</summary>
-<p>Crie uma chave fine-grained na conta GabrielSpina, restrita a zen-path-dados, com a permissão Contents de leitura e escrita. A chave fica em memória até fechar ou recarregar a página.</p>
-<label>Chave do GitHub <input id="github-key" type="password" autocomplete="off" spellcheck="false"></label>
-<div class="actions">
-<button id="sync" type="button">Sincronizar agora</button>
-<button id="disconnect" type="button">Limpar chave</button>
-</div>
-<p id="sync-status" role="status"></p>
-</details>
-<div class="scroll"><table><thead><tr><th>Data</th><th>Fase</th><th>Primeira</th><th>Após desvio</th><th>Custo</th></tr></thead><tbody id="history"></tbody></table></div>
-</section>
+<main class="shell">
+  <header class="hero">
+    <img src="lutador.png" alt="Lutador careca e barbudo com quimono surrado num dojo" width="1536" height="1024">
+    <h1>Zen Path</h1>
+    <p class="level">Nível 1</p>
+  </header>
+  <section class="card" aria-labelledby="mission">
+    <p class="eyebrow">Missão do dia</p>
+    <h2 id="mission">Escolha o primeiro passo</h2>
+    <p>Escolha uma tarefa que costuma adiar. Quando chegar o momento, faça o primeiro passo.</p>
+    <details>
+      <summary>Ensinamento e dica</summary>
+      <p>Um plano <strong>se–então</strong> liga um momento reconhecível a uma ação.</p>
+      <p>Complete a frase: “Quando eu <em>[notar a situação]</em>, vou <em>[dar o primeiro passo]</em>.”</p>
+    </details>
+    <button type="button" id="open-report">Registrar como foi</button>
+    <p id="saved" class="feedback" role="status"></p>
+  </section>
+  <footer><a href="diario.html">Abrir diário do piloto</a></footer>
 </main>
-<script>
-'use strict';
-const key = 'zen-path-pratica-v1';
-const fields = ['date','phase','first','next','plan','cost','context'];
-const first = ['Conforme intenção','Ajuste deliberado','Fora da intenção','Sem oportunidade','Sem dado','Pausa de segurança'];
-const next = ['Retomou','Ajuste deliberado','Continuou fora do plano','Sem desvio','Sem nova oportunidade','Sem dado','Pausa de segurança'];
-const form = document.querySelector('#entry');
-const status = document.querySelector('#editor-status');
-const summary = document.querySelector('#summary');
-const history = document.querySelector('#history');
-const reviewBlock = document.querySelector('#review-block');
-const blockReview = document.querySelector('#block-review');
-const blockProgress = document.querySelector('#block-progress');
-const blockLabel = document.querySelector('#block-label');
-const phaseOverview = document.querySelector('#phase-overview');
-const entryDate = form.elements.namedItem('date');
-const now = new Date();
-const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
-entryDate.defaultValue = today;
-const cost = form.elements.namedItem('cost');
-const exportButton = document.querySelector('#export');
-const backupButton = document.querySelector('#backup');
-const restoreButton = document.querySelector('#restore');
-const backupFile = document.querySelector('#backup-file');
-const backupStatus = document.querySelector('#backup-status');
-const phases = ['Observação', 'Prática', 'Manutenção'];
-const planValues = ['Não se aplica', 'Sim', 'Em parte', 'Não', 'Sem dado'];
-const costValues = ['Baixo', 'Incômodo', 'Sinal de pausa', 'Sem dado'];
-let rows = [];
-try {
-  const saved = JSON.parse(localStorage.getItem(key) || '[]');
-  if (!Array.isArray(saved)) throw new Error('Formato inválido');
-  rows = saved;
-} catch {
-  status.textContent = 'O registro local não está disponível. Você pode baixar os dados inseridos nesta sessão ou usar papel.';
-}
-
-for (const [id, values] of [['first-choice', first], ['next-choice', next]]) {
-  const select = document.getElementById(id);
-  select.add(new Option('Selecione', ''));
-  for (const value of values) select.add(new Option(value));
-}
-
-function summarize(days) {
-  const count = (field, value) => days.filter(row => row[field] === value).length;
-  const display = (field, values) => values.map(value => value + ' ' + count(field, value)).join(' · ');
-  const rate = (field, values) => {
-    const total = values.reduce((sum, value) => sum + count(field, value), 0);
-    return total ? count(field, values[0]) + '/' + total : 'sem base';
-  };
-  return [
-    'Conforme intenção: ' + rate('first', first.slice(0, 3)) + '. ' + display('first', first.slice(1)) + '.',
-    'Retomadas: ' + rate('next', next.slice(0, 3)) + '. ' + display('next', next.slice(1)) + '.',
-    'Custo: ' + display('cost', ['Baixo','Incômodo','Sinal de pausa','Sem dado']) + '.'
-  ];
-}
-
-function renderReview(orderedDays) {
-  const practice = reviewBlock.value !== 'observation';
-  const secondBlock = reviewBlock.value === 'practice-2';
-  const start = secondBlock ? 5 : 0;
-  const blockName = practice ? 'Prática · bloco ' + (secondBlock ? '2' : '1') : 'Observação';
-  const block = orderedDays.filter(row => row.phase === (practice ? 'Prática' : 'Observação')).slice(start, start + 5);
-  const period = block.length ? ' (' + block[0].date + ' a ' + block.at(-1).date + ')' : '';
-  blockReview.value = [
-    'Zen Path · ' + blockName + ' — ' + block.length + '/5 expedientes' + period,
-    ...summarize(block)
-  ].join('\n');
-}
-
-function validSequence(entry) {
-  if (entry.first === 'Sem oportunidade') {
-    return ['Sem desvio', 'Sem dado', 'Pausa de segurança'].includes(entry.next);
-  }
-  return entry.first !== 'Fora da intenção' || entry.next !== 'Sem desvio';
-}
-
-function isBackupEntry(entry) {
-  if (!entry || !fields.every(field => typeof entry[field] === 'string')) return false;
-  const date = new Date(entry.date + 'T00:00:00Z');
-  return /^\d{4}-\d{2}-\d{2}$/.test(entry.date) && Number.isFinite(date.getTime()) &&
-    date.toISOString().slice(0, 10) === entry.date && phases.includes(entry.phase) &&
-    first.includes(entry.first) && next.includes(entry.next) && planValues.includes(entry.plan) &&
-    costValues.includes(entry.cost) && entry.context.length <= 250 && validSequence(entry);
-}
-
-function downloadFile(contents, type, name) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob(contents, {type}));
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-}
-
-function render() {
-  summary.replaceChildren();
-  const orderedDays = [...rows].sort((a, b) => a.date.localeCompare(b.date));
-  for (const phase of phases) {
-    const days = orderedDays.filter(row => row.phase === phase);
-    const result = document.createElement('p');
-    result.textContent = phase + ' (' + days.length + ' dias) — ' + summarize(days).join(' ');
-    summary.append(result);
-  }
-  const initialBlock = orderedDays.filter(row => row.phase === 'Observação').slice(0, 5);
-  const practiceDays = orderedDays.filter(row => row.phase === 'Prática').length;
-  const isPractice = practiceDays > 0;
-  blockProgress.max = isPractice ? 10 : 5;
-  blockProgress.value = isPractice ? practiceDays : initialBlock.length;
-  blockLabel.textContent = isPractice
-    ? 'Prática · ' + practiceDays + '/10 expedientes'
-    : 'Observação · ' + initialBlock.length + '/5 expedientes';
-  phaseOverview.textContent = isPractice
-    ? 'Use o cartão de prática e revise a cada cinco expedientes.'
-    : initialBlock.length === 5
-      ? 'Primeiro bloco pronto para revisão. Veja o resumo antes de começar a prática.'
-      : 'Observe sua rotina habitual e registre uma escolha real do dia.';
-  renderReview(orderedDays);
-  history.replaceChildren();
-  for (const row of orderedDays.reverse()) {
-    const line = history.insertRow();
-    const date = document.createElement('button');
-    date.type = 'button';
-    date.textContent = row.date;
-    date.addEventListener('click', () => {
-      for (const field of fields) form.elements.namedItem(field).value = row[field];
-      form.elements.namedItem('date').focus();
-    });
-    line.insertCell().append(date);
-    for (const field of ['phase','first','next','cost']) line.insertCell().textContent = row[field];
-  }
-  exportButton.disabled = rows.length === 0;
-  backupButton.disabled = rows.length === 0;
-}
-
-const syncButton = document.querySelector('#sync');
-const disconnect = document.querySelector('#disconnect');
-const githubKey = document.querySelector('#github-key');
-const syncStatus = document.querySelector('#sync-status');
-const syncBaseKey = key + '-sync-base';
-const githubFile = 'https://api.github.com/repos/GabrielSpina/zen-path-dados/contents/registros.json';
-let syncing = false;
-
-function encodeRows(entries) {
-  return JSON.stringify({format: 'zen-path-pratica', version: 1, rows: entries}, null, 2);
-}
-
-function decodeRows(json) {
-  const backup = JSON.parse(json);
-  if (backup?.format !== 'zen-path-pratica' || backup.version !== 1 ||
-      !Array.isArray(backup.rows) || !backup.rows.every(isBackupEntry)) {
-    throw new Error('O arquivo de registros está em um formato inválido.');
-  }
-  return backup.rows.map(row => Object.fromEntries(fields.map(field => [field, row[field]])));
-}
-
-function mergeRows(local, remote, base) {
-  const index = entries => new Map(entries.map(row => [row.date, row]));
-  const merged = index(remote);
-  const previous = index(base);
-  const conflicts = [];
-  const same = (a, b) => fields.every(field => a?.[field] === b?.[field]);
-  for (const row of local) {
-    const current = merged.get(row.date);
-    const original = previous.get(row.date);
-    if (current && same(row, original)) continue;
-    if (current && !same(current, row) && !same(current, original)) conflicts.push(row.date);
-    merged.set(row.date, row);
-  }
-  if (conflicts.length && !window.confirm(
-    'Há versões diferentes nestas datas: ' + conflicts.join(', ') +
-    '. Deseja enviar as versões deste navegador para essas datas?'
-  )) return null;
-  return [...merged.values()].sort((a, b) => a.date.localeCompare(b.date));
-}
-
-disconnect.addEventListener('click', () => {
-  githubKey.value = '';
-  syncStatus.textContent = 'Chave removida.';
-});
-
-syncButton.addEventListener('click', async () => {
-  if (syncing) return;
-  const token = githubKey.value.trim();
-  if (!token) {
-    syncStatus.textContent = 'Informe a chave do repositório privado.';
-    githubKey.focus();
-    return;
-  }
-  syncing = true;
-  syncButton.disabled = disconnect.disabled = githubKey.disabled = restoreButton.disabled = true;
-  syncStatus.textContent = 'Sincronizando…';
-  const headers = {Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token};
-  try {
-    const response = await fetch(githubFile, {headers, cache: 'no-store', redirect: 'error'});
-    if (!response.ok) throw new Error('O GitHub recusou a leitura (' + response.status + '). Confira a chave e seu acesso.');
-    const file = await response.json();
-    const remote = decodeRows(new TextDecoder().decode(Uint8Array.from(atob(file.content), char => char.charCodeAt(0))));
-    const base = JSON.parse(localStorage.getItem(syncBaseKey) || '[]');
-    const merged = mergeRows(rows, remote, base);
-    if (!merged) {
-      syncStatus.textContent = 'Sincronização cancelada. As duas versões foram preservadas.';
-      return;
-    }
-    if (encodeRows(merged) !== encodeRows(remote)) {
-      const bytes = new TextEncoder().encode(encodeRows(merged) + '\n');
-      const content = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
-      const write = await fetch(githubFile, {
-        method: 'PUT', redirect: 'error', headers: {...headers, 'Content-Type': 'application/json'},
-        body: JSON.stringify({message: 'Sincroniza registros do Zen Path', content, sha: file.sha})
-      });
-      if (write.status === 409) throw new Error('Outra sessão salvou primeiro. Sincronize novamente.');
-      if (!write.ok) throw new Error('O GitHub recusou a gravação (' + write.status + '). Confira a permissão de escrita.');
-    }
-    localStorage.setItem(key, JSON.stringify(merged));
-    localStorage.setItem(syncBaseKey, JSON.stringify(merged));
-    rows = merged;
-    render();
-    syncStatus.textContent = 'Sincronizado com o repositório privado. Use este botão após novos registros.';
-  } catch (error) {
-    syncStatus.textContent = 'Sincronização incompleta. ' + error.message;
-  } finally {
-    syncing = false;
-    syncButton.disabled = disconnect.disabled = githubKey.disabled = restoreButton.disabled = false;
-  }
-});
-
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  if (syncing) {
-    status.textContent = 'Aguarde a sincronização antes de salvar o dia.';
-    return;
-  }
-  const entry = Object.fromEntries(new FormData(form));
-  const after = form.elements.namedItem('next');
-  if (!validSequence(entry)) {
-    status.textContent = 'Confira a sequência das oportunidades e o estado após o desvio.';
-    after.focus();
-    return;
-  }
-  rows = [...rows.filter(row => row.date !== entry.date), entry];
-  const pause = [entry.first,entry.next,cost.value].some(value => value.includes('pausa') || value === 'Pausa de segurança');
-  try {
-    localStorage.setItem(key, JSON.stringify(rows));
-    status.textContent = 'Dia salvo.';
-  } catch {
-    status.textContent = 'Dia disponível nesta sessão. Baixe o CSV antes de fechar.';
-  }
-  if (pause) status.textContent += ' Pause a prática alimentar e veja o cartão de prática.';
-  render();
-});
-
-exportButton.addEventListener('click', () => {
-  const escapeCell = value => {
-    const safe = /^[\s]*[=+@-]/.test(value) ? "'" + value : value;
-    return '"' + safe.replaceAll('"','""') + '"';
-  };
-  const headings = ['Data','Fase','Primeira oportunidade','Após o desvio','Uso do plano','Custo','Contexto'];
-  const lines = [headings, ...rows.map(row => fields.map(field => row[field]))];
-  downloadFile(['\uFEFF', lines.map(line => line.map(escapeCell).join(';')).join('\r\n')], 'text/csv;charset=utf-8', 'zen_path_registro.csv');
-});
-
-reviewBlock.addEventListener('change', () => {
-  renderReview([...rows].sort((a, b) => a.date.localeCompare(b.date)));
-});
-
-backupButton.addEventListener('click', () => {
-  const backup = encodeRows(rows);
-  downloadFile([backup], 'application/json;charset=utf-8', 'zen_path_backup.json');
-});
-
-restoreButton.addEventListener('click', () => backupFile.click());
-backupFile.addEventListener('change', async () => {
-  const file = backupFile.files[0];
-  if (!file || syncing) return;
-  backupFile.value = '';
-  let backup;
-  try {
-    backup = JSON.parse(await file.text());
-    if (backup?.format !== 'zen-path-pratica' || backup.version !== 1 ||
-        !Array.isArray(backup.rows) || !backup.rows.every(isBackupEntry)) {
-      throw new Error('Cópia inválida');
-    }
-  } catch {
-    backupStatus.textContent = 'Arquivo inválido. Escolha uma cópia de segurança JSON criada pelo Zen Path.';
-    return;
-  }
-  if (syncing) {
-    backupStatus.textContent = 'Aguarde a sincronização e selecione o backup novamente.';
-    return;
-  }
-  const byDate = new Map(rows.map(row => [row.date, row]));
-  const before = byDate.size;
-  for (const row of backup.rows) {
-    if (!byDate.has(row.date)) {
-      byDate.set(row.date, Object.fromEntries(fields.map(field => [field, row[field]])));
-    }
-  }
-  const added = byDate.size - before;
-  if (added) {
-    const merged = [...byDate.values()];
-    try {
-      localStorage.setItem(key, JSON.stringify(merged));
-    } catch {
-      backupStatus.textContent = 'O navegador não pôde salvar a cópia. Tente novamente em um navegador com armazenamento disponível.';
-      return;
-    }
-    rows = merged;
-    render();
-  }
-  backupStatus.textContent = added + ' novo(s) dia(s) importado(s). ' + (backup.rows.length - added) +
-    ' registro(s) ignorado(s) por data repetida.';
-});
-
-render();
-</script>
+<dialog id="report" aria-labelledby="report-title">
+  <form id="report-form">
+    <h2 id="report-title">Como foi a missão?</h2>
+    <fieldset>
+      <legend>Você teve oportunidade de praticar?</legend>
+      <label><input type="radio" name="outcome" value="pratiquei" required> Sim, pratiquei</label>
+      <label><input type="radio" name="outcome" value="nao-pratiquei"> Sim, mas não pratiquei</label>
+      <label><input type="radio" name="outcome" value="sem-oportunidade"> Não tive oportunidade</label>
+    </fieldset>
+    <label for="note">O que ajudou ou atrapalhou? <small>(opcional)</small></label>
+    <textarea id="note" name="note" rows="3" maxlength="280"></textarea>
+    <div class="actions">
+      <button type="button" id="cancel">Cancelar</button>
+      <button type="submit">Salvar registro</button>
+    </div>
+    <p id="error" class="feedback" role="alert"></p>
+  </form>
+</dialog>
 </body>
 </html>
