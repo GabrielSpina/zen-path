@@ -9,6 +9,7 @@ const errorMessage = document.querySelector('#error');
 const levelBar = document.querySelector('#level-progress');
 const levelLabel = document.querySelector('#level-label');
 const levelPoints = document.querySelector('#level-points');
+const walletPoints = document.querySelector('#wallet-points');
 const pointsPerDay = 20;
 const outcomes = {
   pratiquei: 'Praticou',
@@ -26,10 +27,15 @@ function renderToday() {
   try {
     const reports = readReports();
     const practicedDays = Object.values(reports).filter(entry => entry?.outcome === 'pratiquei').length;
-    const points = Math.min(practicedDays * pointsPerDay, levelBar.max);
-    levelBar.value = points;
-    levelLabel.textContent = points === levelBar.max ? 'Nível 1 alcançado' : 'Rumo ao nível 1';
-    levelPoints.textContent = points + ' / ' + levelBar.max + ' pontos';
+    const earnedPoints = practicedDays * pointsPerDay;
+    const currentLevel = Math.floor(earnedPoints / levelBar.max);
+    const levelProgress = earnedPoints % levelBar.max;
+    walletPoints.textContent = earnedPoints + ' pontos';
+    levelBar.value = levelProgress;
+    levelLabel.textContent = currentLevel === 0
+      ? 'Rumo ao nível 1'
+      : 'Nível ' + currentLevel + ' → ' + (currentLevel + 1);
+    levelPoints.textContent = levelProgress + ' / ' + levelBar.max + ' pontos';
     const entry = reports[localDate.format(new Date())];
     openReport.textContent = entry ? 'Editar registro de hoje' : 'Registrar como foi';
     feedback.textContent = entry ? outcomes[entry.outcome] + ' · Registro salvo neste navegador.' : '';
