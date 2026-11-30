@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#121311">
 <title>Zen Path · Missão do dia</title>
 <link rel="icon" type="image/png" sizes="612x612" href="icone-enso.png">
-<link rel="stylesheet" href="jogo.css?v=progresso2">
-<script src="jogo.js?v=progresso2" defer></script>
+<link rel="stylesheet" href="jogo.css?v=missoes3">
+<script src="jogo.js?v=missoes3" defer></script>
 </head>
 <body>
 <main class="shell">
@@ -23,16 +23,20 @@
     </div>
   </header>
   <section class="card" aria-labelledby="mission">
-    <p class="eyebrow">Missão do dia</p>
+    <div class="mission-header">
+      <p class="eyebrow" id="mission-label">Missão do dia</p>
+      <p class="mission-count" id="mission-count" role="status">0 missões concluídas hoje</p>
+    </div>
     <h2 id="mission">Comece uma pendência em dois minutos</h2>
-    <p>Escolha uma pendência pequena que você vem adiando. Depois de um hábito que você já tem, dê o primeiro passo por até dois minutos.</p>
+    <p id="mission-task">Escolha uma pendência pequena que você vem adiando. Depois de um hábito que você já tem, dê o primeiro passo por até dois minutos.</p>
     <details>
       <summary>Ensinamento e dica</summary>
-      <p>Um plano <strong>se–então</strong> liga um momento reconhecível a uma ação.</p>
-      <p>Dica: “Quando eu terminar o café, vou abrir o documento que estou adiando e escrever a primeira linha.”</p>
+      <p id="mission-lesson">Um plano se–então liga um momento reconhecível a uma ação.</p>
+      <p id="mission-tip">Dica: “Quando eu terminar o café, vou abrir o documento que estou adiando e escrever a primeira linha.”</p>
     </details>
     <p class="reward">+20 pontos por dia de prática para a loja e para o próximo nível</p>
     <button type="button" id="open-report">Registrar como foi</button>
+    <button type="button" class="text-button" id="edit-completed" hidden>Editar última conclusão</button>
     <p id="saved" class="feedback" role="status"></p>
   </section>
   <footer><a href="diario.html">Abrir diário do piloto</a></footer>
@@ -40,6 +44,7 @@
 <dialog id="report" aria-labelledby="report-title">
   <form id="report-form">
     <h2 id="report-title">Como foi a missão?</h2>
+    <p id="report-mission"></p>
     <fieldset>
       <legend>Você teve oportunidade de praticar?</legend>
       <label><input type="radio" name="outcome" value="pratiquei" required> Sim, pratiquei</label>
